@@ -1,0 +1,74 @@
+@import "tailwindcss" source(none);
+@import "@fontsource/ibm-plex-sans-condensed/400.css";
+@import "@fontsource/ibm-plex-sans-condensed/500.css";
+@import "@fontsource/ibm-plex-sans-condensed/600.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+
+@source "../src";
+@source "./";
+
+@theme {
+  --font-sans: "IBM Plex Sans Condensed", "Arial Narrow", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --color-void: #05070a;
+  --color-panel: #0b0f15;
+  --color-raised: #131922;
+  --color-line: #1f2732;
+  --color-edge: #34404f;
+  --color-ink: #e8edf4;
+  --color-dim: #9aa7b8;
+  --color-volt: #338ced;
+  --color-volt-ink: #7db8ff;
+  --color-volt-deep: #0f2b4d;
+
+  /* Situação: sempre com rótulo ou forma, nunca só a cor */
+  --color-good: #2fc447;
+  --color-warn: #fbb315;
+  --color-serious: #f18a59;
+  --color-critical: #f0595a;
+}
+
+:root { color-scheme: dark; }
+html, body { height: 100%; }
+body {
+  background: var(--color-void);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: var(--color-volt); color: #fff; }
+* { scrollbar-width: thin; scrollbar-color: var(--color-edge) transparent; }
+button:not(:disabled), select, summary { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--color-volt-ink); outline-offset: 2px; }
+
+@utility control {
+  min-height: 36px;
+  width: 100%;
+  padding: 6px 10px;
+  background: var(--color-void);
+  border: 1px solid var(--color-edge);
+  border-radius: 2px;
+  color: var(--color-ink);
+  &::placeholder { color: #75839a; }
+  &:focus-visible { outline-offset: 0; }
+}
+
+@media (max-width: 767px) {
+  /* Evita o zoom automático do iOS ao focar um campo */
+  input, select, textarea { font-size: 16px !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+@media print {
+  body * { visibility: hidden; }
+  .print-area, .print-area * { visibility: visible; color: #000 !important; border-color: #999 !important; }
+  .print-area { position: absolute; inset: 0; background: #fff; overflow: visible !important; }
+  html, body, .print-parent { height: auto !important; overflow: visible !important; }
+}
