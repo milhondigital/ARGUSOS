@@ -21,7 +21,7 @@ class Settings(BaseSettings):
 
     user_agent: str = Field("ArgusOS/0.1", validation_alias="ARGUS_USER_AGENT")
     news_topic: str = Field(
-        "(economia OR clima OR infraestrutura) sourcelang:portuguese",
+        "(economy OR climate OR infrastructure) sourcelang:portuguese",
         validation_alias="ARGUS_NEWS_TOPIC",
     )
     rate_limit_per_minute: int = Field(240, validation_alias="ARGUS_RATE_LIMIT")

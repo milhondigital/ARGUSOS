@@ -52,7 +52,7 @@ export function Dashboard() {
         </Panel>
         <Panel title="Notícias" flush>
           <Loaded data={news.data} error={news.error}>{(d) => (
-            <>{d.errors.map((e) => <Notice key={e} tone="error">{e}</Notice>)}<ResultList results={d.results} compact /></>
+            <>{d.errors.map((e) => <Notice key={e} tone="error">{e}</Notice>)}<ResultList results={d.results} failed={d.errors.length > 0} compact /></>
           )}</Loaded>
         </Panel>
         <Panel title="Atividade por região" aside={recent?.[0] && <ModeBadge mode={recent[0].provenance.mode} />}>

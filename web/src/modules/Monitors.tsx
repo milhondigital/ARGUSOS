@@ -78,7 +78,7 @@ export function Monitors() {
             <Loaded data={check.data} error={check.error}>{(c) => (
               <>
                 {c.errors?.map((e) => <Notice key={e} tone="error">{e}</Notice>)}
-                {c.news && <ResultList results={c.news} />}
+                {c.news && <ResultList results={c.news} failed={Boolean(c.errors?.length)} />}
                 {c.domain && <DomainCard record={c.domain} />}
               </>
             )}</Loaded>

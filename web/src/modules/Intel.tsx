@@ -58,7 +58,7 @@ export function Intel() {
               </ul>
             ) : <Empty>Nenhuma relação ligada a essas entidades.</Empty>}
           </Panel>
-          <Panel title={`Fontes (${data.results.length})`} flush className="max-h-[28rem]"><ResultList results={data.results} /></Panel>
+          <Panel title={`Fontes (${data.results.length})`} flush className="max-h-[28rem]"><ResultList results={data.results} failed={data.errors.length > 0} /></Panel>
           <Panel title={`Eventos relacionados (${data.events.length})`} flush className="max-h-[28rem]">
             <EventList events={data.events} onSelect={(e) => { select(e.id); setFocus({ lat: e.lat, lon: e.lon }); go("map"); }} />
           </Panel>

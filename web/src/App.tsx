@@ -105,6 +105,8 @@ function Shell({ config, user, logout, initialModule, urls }: {
   }), [user, config, module, go, focus, selected, logout, feed.data, feed.error, connectors.data, reloadFeed, reloadConnectors]);
 
   const live = connectors.data?.filter((c) => c.enabled) ?? [];
+  // No modo demonstração, dispositivos, relações e monitores de exemplo seguem simulados.
+  const mixed = config.backend === "demo" || live.length < (connectors.data?.length ?? 0);
   const View = VIEWS[module];
 
   return (
@@ -116,7 +118,7 @@ function Shell({ config, user, logout, initialModule, urls }: {
           <Brand />
           <button type="button" onClick={() => go("integracoes")} title="Ver fontes de dados"
             className={`ml-auto rounded-sm border px-2 py-0.5 text-sm lg:ml-6 ${live.length ? "border-good text-good" : "border-dashed border-warn text-warn"}`}>
-            {live.length ? `${live.length} ${live.length > 1 ? "fontes reais" : "fonte real"}` : "Dados simulados"}
+            {live.length ? `${live.length} ${live.length > 1 ? "fontes reais" : "fonte real"}${mixed ? " + simulados" : ""}` : "Dados simulados"}
           </button>
           <Clock />
           <span className="hidden text-sm sm:inline">{user.name}</span>

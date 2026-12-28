@@ -53,7 +53,8 @@ TOOLS = [
     _tool("events_near", "Lista eventos num raio em torno de uma coordenada.", {
         "lat": {"type": "number"}, "lon": {"type": "number"}, "radius_km": {"type": "number"},
     }),
-    _tool("search_sources", "Pesquisa notícias e enciclopédia nas fontes abertas ligadas.", {
+    _tool("search_sources", "Pesquisa notícias e enciclopédia nas fontes abertas ligadas. "
+          "As notícias só casam com termos em inglês ou nomes próprios.", {
         "query": {"type": "string"},
     }),
     _tool("get_weather", "Condições do tempo atuais numa coordenada.", {

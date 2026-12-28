@@ -3,6 +3,7 @@
 import { ExternalLink, X } from "lucide-react";
 import { CATEGORY, SEVERITY, ago, coord, dateTime } from "@/lib/format";
 import type { ArgusEvent, SearchResult } from "@/lib/types";
+import { useArgus } from "@/context";
 import { Empty, EventGlyph, ModeBadge } from "./ui";
 
 export function EventList({ events, selected, onSelect, extra }: {
@@ -52,8 +53,14 @@ export function EventCard({ event, onClose }: { event: ArgusEvent; onClose: () =
   );
 }
 
-export function ResultList({ results, compact = false }: { results: SearchResult[]; compact?: boolean }) {
-  if (!results.length) return <Empty>Nenhum resultado. Tente termos mais amplos.</Empty>;
+export function ResultList({ results, failed = false, compact = false }: { results: SearchResult[]; failed?: boolean; compact?: boolean }) {
+  const { connectors } = useArgus();
+  if (!results.length) {
+    if (failed) return <Empty>Nenhum resultado das fontes que responderam.</Empty>;
+    return connectors?.some((c) => c.id === "gdelt" && c.enabled)
+      ? <Empty>Nenhum resultado. O GDELT busca notícias por termos em inglês, como “flood”, ou nomes próprios.</Empty>
+      : <Empty>Nenhum resultado. Tente termos mais amplos.</Empty>;
+  }
   return (
     <ul className="divide-y divide-line">
       {results.map((r) => (

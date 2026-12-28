@@ -11,6 +11,7 @@ from fastapi.testclient import TestClient
 from PIL import Image
 
 from argus.connectors import public, registry
+from argus.connectors.base import ConnectorError
 from argus.connectors.demo import demo_events
 from argus.core import security, store
 from argus.core.config import Settings, get_settings
@@ -254,6 +255,28 @@ async def test_connectors_parse_documented_formats():
 
     meteo = public.OpenMeteo(respond({"current": {"temperature_2m": 21.5}}))
     assert (await meteo.weather(1, 2)).temperature_c == 21.5
+
+
+@pytest.mark.anyio
+async def test_connector_errors_say_what_happened():
+    def slow(_):
+        raise httpx.ReadTimeout("lento")
+
+    for transport, text in (
+        (respond({}, 429), "limite de consultas"),
+        (respond({}, 500), "respondeu 500"),
+        (httpx.MockTransport(slow), "demorou demais"),
+    ):
+        with pytest.raises(ConnectorError, match=text):
+            await public.GDELT(transport).search("x", 5)
+
+
+@pytest.mark.anyio
+async def test_connector_waits_when_the_source_asks():
+    replies = [httpx.Response(429, headers={"retry-after": "0"}),
+               httpx.Response(200, json={"current": {"temperature_2m": 20}})]
+    meteo = public.OpenMeteo(httpx.MockTransport(lambda _: replies.pop(0)))
+    assert (await meteo.weather(1, 2)).temperature_c == 20
 
 
 def test_intel_crosses_sources_and_graph(client):

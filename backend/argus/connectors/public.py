@@ -84,12 +84,13 @@ class GDELT(SearchConnector):
     terms = "Uso livre com citação do GDELT Project"
     ttl = 600
     is_news = True
-    min_interval = 6  # intervalo conservador: a documentação não publica um limite
+    min_interval = 6  # o serviço pede no máximo uma consulta a cada 5 segundos
+    timeout = 28  # costuma levar de 10 a 20 s; o proxy do Next.js corta em 30 s
 
     async def search(self, query, limit):
         data = await self.get_json(f"https://{self.host}/api/v2/doc/doc", {
             "query": query, "mode": "artlist", "format": "json",
-            "maxrecords": limit, "timespan": "1month", "sort": "datedesc",
+            "maxrecords": limit, "timespan": "1w", "sort": "datedesc",
         })
         out = []
         for a in data.get("articles", []):

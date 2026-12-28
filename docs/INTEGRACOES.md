@@ -13,14 +13,15 @@ Nenhuma exige chave. Todas começam desligadas; um administrador liga em **Integ
 | [RDAP](https://about.rdap.org/) | Monitores de domínio | 1 h | Limites de cada registro |
 | [Open-Meteo](https://open-meteo.com/en/docs) | Tempo no ARGUS Map | 10 min | CC BY 4.0. **Plano gratuito só para uso não comercial** |
 
-**Situação dos testes:** os conectores passam em testes com respostas no formato de cada API, mas ainda não foram exercitados contra os serviços reais. Confira os termos vigentes de cada fonte antes de usar em produção.
+**Situação dos testes:** em 28/12/2026, USGS, EONET, Open-Meteo e Wikipédia responderam e foram lidos corretamente pelos conectores. O GDELT devolveu notícias em consultas diretas, no formato que o conector lê, mas recusou ou derrubou todas as consultas feitas pelo próprio conector; falta confirmar em outra rede, inclusive o tema padrão do painel. O RDAP só foi testado com respostas de exemplo. Confira os termos vigentes de cada fonte antes de usar em produção.
 
 Observações:
 
 - O EONET não informa gravidade. O ARGUS estima pela categoria e mostra isso no campo “Gravidade”.
-- O GDELT não publica um limite de requisições. O ARGUS espera ao menos 6 segundos entre consultas.
+- O GDELT pede no máximo uma consulta a cada 5 segundos, e o ARGUS espera ao menos 6. Nos testes ele levou de 10 a 25 segundos por consulta e recusou ou derrubou a maioria delas. Quando isso acontece, o erro aparece na tela e basta tentar de novo. A busca cobre os últimos 7 dias.
 - A Wikimedia pede que clientes se identifiquem. Ajuste `ARGUS_USER_AGENT` com o nome do seu projeto e, se quiser, um contato.
-- `ARGUS_NEWS_TOPIC` define o tema do painel de notícias.
+- O GDELT compara a busca com a tradução das notícias para o inglês. Use termos em inglês, como `flood`; acrescente `sourcelang:portuguese` para receber só notícias publicadas em português. Nomes próprios funcionam sem tradução.
+- `ARGUS_NEWS_TOPIC` define o tema do painel de notícias, com a mesma regra.
 
 ## Supabase
 

@@ -68,6 +68,7 @@ class Connector(ABC):
     terms: ClassVar[str]
     ttl: ClassVar[int] = 120
     min_interval: ClassVar[float] = 0
+    timeout: ClassVar[float] = 20
     follow_redirects: ClassVar[bool] = False
 
     def __init__(self, transport: httpx.AsyncBaseTransport | None = None):
@@ -91,15 +92,25 @@ class Connector(ABC):
             started = time.monotonic()
             try:
                 async with httpx.AsyncClient(
-                    timeout=20, transport=self._transport,
+                    timeout=self.timeout, transport=self._transport,
                     follow_redirects=self.follow_redirects,
                     headers={"User-Agent": get_settings().user_agent},
                 ) as client:
                     res = await client.get(url, params=params)
+                    pause = res.headers.get("retry-after", "")
+                    if res.status_code == 429 and pause.isdigit() and int(pause) <= 15:
+                        await asyncio.sleep(int(pause))
+                        res = await client.get(url, params=params)
                 res.raise_for_status()
                 data = res.json()
             except httpx.HTTPStatusError as exc:
+                if exc.response.status_code == 429:
+                    raise self._fail(
+                        f"{self.name} atingiu o limite de consultas. Tente de novo em instantes."
+                    ) from exc
                 raise self._fail(f"{self.name} respondeu {exc.response.status_code}.") from exc
+            except httpx.TimeoutException as exc:
+                raise self._fail(f"{self.name} demorou demais para responder.") from exc
             except httpx.HTTPError as exc:
                 raise self._fail(f"Sem conexão com {self.host}.") from exc
             except ValueError as exc:

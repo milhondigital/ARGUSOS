@@ -30,7 +30,7 @@ export function SearchModule() {
       {data?.errors.map((e) => <Notice key={e} tone="error">{e}</Notice>)}
       <Panel title={data ? `${data.results.length} resultados para “${data.query}”` : "Resultados"} flush
         aside={live.length ? live.map((c) => c.name).join(", ") : "Acervo fictício"}>
-        {data ? <ResultList results={data.results} />
+        {data ? <ResultList results={data.results} failed={data.errors.length > 0} />
           : <Empty>{live.length ? "Digite um tema para começar." : "Nenhuma fonte real ligada. A busca usa um acervo fictício; experimente “porto” ou “inundação”."}</Empty>}
       </Panel>
     </Page>
